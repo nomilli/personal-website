@@ -16,6 +16,9 @@ interface Props {
   /** Optional "part of <project>" context link, shown above the title. */
   projectHref?: string;
   projectTitle?: string;
+  /** Evergreen guide: lead with the last-updated date and show the changelog. */
+  guide?: boolean;
+  changelog?: { date: Date; note: string }[];
 }
 
 const {
@@ -32,6 +35,8 @@ const {
   backLabel,
   projectHref,
   projectTitle,
+  guide = false,
+  changelog = [],
 } = Astro.props;
 
 const fmt = (d: Date) =>
@@ -54,8 +59,22 @@ const fmt = (d: Date) =>
         <div class="article-meta">
           {category && <span>{category}</span>}
           {status && <span class="chip chip-status" data-status={status}>{status.replace("-", " ")}</span>}
-          <span>{fmt(pubDate)}</span>
-          {updatedDate && <span>· updated {fmt(updatedDate)}</span>}
+          {
+            guide ? (
+              <>
+                <span class="chip chip-guide">Guide</span>
+                <span class="updated-strong">
+                  Last updated <time datetime={(updatedDate ?? pubDate).toISOString()}>{fmt(updatedDate ?? pubDate)}</time>
+                </span>
+                {updatedDate && fmt(updatedDate) !== fmt(pubDate) && <span>· first published {fmt(pubDate)}</span>}
+              </>
+            ) : (
+              <>
+                <span>{fmt(pubDate)}</span>
+                {updatedDate && <span>· updated {fmt(updatedDate)}</span>}
+              </>
+            )
+          }
         </div>
         <h1>{title}</h1>
         {description && <p class="article-lead">{description}</p>}
@@ -80,6 +99,28 @@ const fmt = (d: Date) =>
 
       <div class="prose">
         <slot />
+        {
+          guide && (
+            <aside class="guide-footer">
+              <p>
+                <strong>This is a living guide.</strong> I update it as I learn more. Last updated{" "}
+                {fmt(updatedDate ?? pubDate)}.
+              </p>
+              {changelog.length > 0 && (
+                <details>
+                  <summary>What's changed</summary>
+                  <ul>
+                    {changelog.map((c) => (
+                      <li>
+                        <time datetime={c.date.toISOString()}>{fmt(c.date)}</time>: {c.note}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </aside>
+          )
+        }
       </div>
     </div>
   </article>
@@ -116,6 +157,32 @@ const fmt = (d: Date) =>
     color: var(--ink-faint);
     font-size: 0.9rem;
     margin-bottom: 0.6rem;
+  }
+  .chip-guide {
+    color: var(--rust);
+    border-color: var(--rust);
+  }
+  .updated-strong {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  .guide-footer {
+    margin-top: 3rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg, 12px);
+    background: var(--paper-2);
+    font-size: 0.95rem;
+  }
+  .guide-footer p {
+    margin: 0;
+  }
+  .guide-footer details {
+    margin-top: 0.6rem;
+  }
+  .guide-footer summary {
+    cursor: pointer;
+    font-weight: 600;
   }
   .article-lead {
     font-size: 1.2rem;

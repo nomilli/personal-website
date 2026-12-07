@@ -2,9 +2,12 @@
 import { getCollection, render } from "astro:content";
 import ArticleLayout from "../../layouts/ArticleLayout.astro";
 
+/** Dated posts (the `blog` collection) live at /writing/<slug>/. */
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
-  return posts.map((entry) => ({
+  const posts = await getCollection("blog")
+  // Drafts are only built in dev, so they never get a live URL or sitemap entry.
+  const live = posts.filter((e) => !import.meta.env.PROD || !e.data.draft);
+  return live.map((entry) => ({
     params: { slug: entry.id },
     props: { entry },
   }));
@@ -23,8 +26,8 @@ const d = entry.data;
   cover={d.cover}
   coverAlt={d.coverAlt}
   tags={d.tags}
-  backHref="/blog"
-  backLabel="All posts"
+  backHref="/writing/#posts"
+  backLabel="All writing"
 >
   <Content />
 </ArticleLayout>

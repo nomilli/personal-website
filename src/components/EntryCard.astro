@@ -4,6 +4,8 @@ interface Props {
   title: string;
   excerpt?: string;
   date?: Date;
+  /** Optional prefix for the date, e.g. "Updated". */
+  dateLabel?: string;
   cover?: string;
   coverAlt?: string;
   category?: string;
@@ -11,7 +13,7 @@ interface Props {
   tags?: string[];
 }
 
-const { href, title, excerpt, date, cover, coverAlt, category, status, tags = [] } =
+const { href, title, excerpt, date, dateLabel, cover, coverAlt, category, status, tags = [] } =
   Astro.props;
 
 const dateStr = date
@@ -37,7 +39,7 @@ const dateStr = date
       <div class="card-meta">
         {category && <span>{category}</span>}
         {status && <span class="chip chip-status" data-status={status}>{status.replace("-", " ")}</span>}
-        {dateStr && <span>{dateStr}</span>}
+        {dateStr && <span>{dateLabel ? `${dateLabel} ${dateStr}` : dateStr}</span>}
       </div>
       <h3 class="card-title">{title}</h3>
       {excerpt && <p class="card-excerpt">{excerpt}</p>}

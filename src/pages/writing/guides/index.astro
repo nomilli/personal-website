@@ -1,0 +1,60 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import EntryCard from "../../../components/EntryCard.astro";
+
+const isLive = (e: { data: { draft: boolean } }) =>
+  import.meta.env.PROD ? !e.data.draft : true;
+
+const guides = (await getCollection("guides"))
+  .filter(isLive)
+  .sort((a, b) => b.data.updatedDate.valueOf() - a.data.updatedDate.valueOf());
+---
+
+<BaseLayout title="Guides" description="Living guides I revise as I learn more, each with a last-updated date.">
+  <section class="section">
+    <div class="container">
+      <a class="back" href="/writing">← All writing</a>
+      <p class="eyebrow">Writing</p>
+      <h1>Guides</h1>
+      <p class="muted page-intro">
+        Living pages I revise as I learn more. Sorted by most recently updated.
+      </p>
+      {
+        guides.length > 0 ? (
+          <div class="card-grid">
+            {guides.map((g) => (
+              <EntryCard
+                href={`/writing/guides/${g.id}/`}
+                title={g.data.title}
+                excerpt={g.data.description}
+                date={g.data.updatedDate}
+                dateLabel="Updated"
+                cover={g.data.cover}
+                coverAlt={g.data.coverAlt}
+                category="Guide"
+                tags={g.data.tags}
+              />
+            ))}
+          </div>
+        ) : (
+          <p class="muted">No guides published yet.</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+  }
+  .page-intro {
+    max-width: 52ch;
+    margin-bottom: 2.5rem;
+  }
+</style>

@@ -21,6 +21,32 @@ const blog = defineCollection({
   }),
 });
 
+/**
+ * GUIDES = evergreen pages that get revised over time (advice, recommendations,
+ * local guides). Lives under /writing/guides. Unlike a blog post, a guide MUST
+ * carry a last-updated date: bump `updatedDate` every time you edit it, and
+ * optionally add a line to `changelog` saying what changed.
+ */
+const guides = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/guides" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    /** When the guide first went up. */
+    pubDate: z.coerce.date(),
+    /** REQUIRED: when the guide was last revised. Shown on cards and the page. */
+    updatedDate: z.coerce.date(),
+    tags: z.array(z.string()).default([]),
+    cover: z.string().optional(),
+    coverAlt: z.string().optional(),
+    /** Optional revision history, newest first. Rendered at the bottom of the guide. */
+    changelog: z
+      .array(z.object({ date: z.coerce.date(), note: z.string() }))
+      .default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
 /** A single line item in a project's parts list / bill of materials. */
 const partSchema = z.object({
   name: z.string(),
@@ -99,4 +125,4 @@ const logs = defineCollection({
   }),
 });
 
-export const collections = { blog, projects, logs };
+export const collections = { blog, guides, projects, logs };
