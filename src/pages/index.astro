@@ -11,13 +11,20 @@ const byDate = (a: any, b: any) =>
 
 const projects = (await getCollection("projects")).filter(isLive).sort(byDate);
 const posts = (await getCollection("blog")).filter(isLive).sort(byDate);
+const guides = (await getCollection("guides")).filter(isLive);
 const updates = (await getCollection("logs")).filter(isLive).sort(byDate);
 
 const projectTitle = new Map(projects.map((p) => [p.id, p.data.title]));
 
 const recentProjects = projects.slice(0, 3);
 const recentUpdates = updates.slice(0, 3);
-const recentPosts = posts.slice(0, 3);
+/** Writing: posts by publish date, guides by last-updated date, newest first. */
+const recentWriting = [
+  ...posts.map((p) => ({ kind: "post" as const, entry: p, date: p.data.pubDate })),
+  ...guides.map((g) => ({ kind: "guide" as const, entry: g, date: g.data.updatedDate })),
+]
+  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+  .slice(0, 3);
 ---
 
 <BaseLayout>
@@ -93,30 +100,32 @@ const recentPosts = posts.slice(0, 3);
     )
   }
 
-  <!-- Recent posts -->
+  <!-- Recent writing (posts + recently updated guides) -->
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <h2>From the blog</h2>
-        <a href="/blog" class="see-all">All posts →</a>
+        <h2>Writing</h2>
+        <a href="/writing" class="see-all">All writing →</a>
       </div>
       {
-        recentPosts.length > 0 ? (
+        recentWriting.length > 0 ? (
           <div class="card-grid">
-            {recentPosts.map((p) => (
+            {recentWriting.map(({ kind, entry, date }) => (
               <EntryCard
-                href={`/blog/${p.id}/`}
-                title={p.data.title}
-                excerpt={p.data.description}
-                date={p.data.pubDate}
-                cover={p.data.cover}
-                coverAlt={p.data.coverAlt}
-                tags={p.data.tags}
+                href={kind === "guide" ? `/writing/guides/${entry.id}/` : `/writing/${entry.id}/`}
+                title={entry.data.title}
+                excerpt={entry.data.description}
+                date={date}
+                dateLabel={kind === "guide" ? "Updated" : undefined}
+                category={kind === "guide" ? "Guide" : undefined}
+                cover={entry.data.cover}
+                coverAlt={entry.data.coverAlt}
+                tags={entry.data.tags}
               />
             ))}
           </div>
         ) : (
-          <p class="muted">No posts yet — check back soon.</p>
+          <p class="muted">Nothing here yet — check back soon.</p>
         )
       }
     </div>

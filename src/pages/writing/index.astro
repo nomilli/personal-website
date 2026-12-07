@@ -1,0 +1,103 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EntryCard from "../../components/EntryCard.astro";
+
+const isLive = (e: { data: { draft: boolean } }) =>
+  import.meta.env.PROD ? !e.data.draft : true;
+
+/** Guides: most recently updated first. */
+const guides = (await getCollection("guides"))
+  .filter(isLive)
+  .sort((a, b) => b.data.updatedDate.valueOf() - a.data.updatedDate.valueOf());
+
+/** Posts: newest first. */
+const posts = (await getCollection("blog"))
+  .filter(isLive)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title="Writing" description="Living guides I keep up to date, plus posts on making, engineering, and the occasional tangent.">
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Writing</p>
+      <h1>Writing</h1>
+      <p class="muted page-intro">
+        Guides I keep up to date, plus dated posts on whatever I'm working through.
+      </p>
+
+      <div class="section-head">
+        <h2 id="guides">Guides</h2>
+        <a href="/writing/guides/" class="see-all">All guides →</a>
+      </div>
+      <p class="muted sub-intro">
+        Living pages I revise as I learn more. Each one shows when it was last updated.
+      </p>
+      {
+        guides.length > 0 ? (
+          <div class="card-grid">
+            {guides.map((g) => (
+              <EntryCard
+                href={`/writing/guides/${g.id}/`}
+                title={g.data.title}
+                excerpt={g.data.description}
+                date={g.data.updatedDate}
+                dateLabel="Updated"
+                cover={g.data.cover}
+                coverAlt={g.data.coverAlt}
+                category="Guide"
+                tags={g.data.tags}
+              />
+            ))}
+          </div>
+        ) : (
+          <p class="muted">No guides published yet.</p>
+        )
+      }
+
+      <div class="section-head posts-head">
+        <h2 id="posts">Posts</h2>
+      </div>
+      <p class="muted sub-intro">Dated write-ups, notes, and tutorials.</p>
+      {
+        posts.length > 0 ? (
+          <div class="card-grid">
+            {posts.map((p) => (
+              <EntryCard
+                href={`/writing/${p.id}/`}
+                title={p.data.title}
+                excerpt={p.data.description}
+                date={p.data.pubDate}
+                cover={p.data.cover}
+                coverAlt={p.data.coverAlt}
+                tags={p.data.tags}
+              />
+            ))}
+          </div>
+        ) : (
+          <p class="muted">No posts published yet.</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    max-width: 52ch;
+    margin-bottom: 2.5rem;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .sub-intro {
+    max-width: 60ch;
+    margin: -0.5rem 0 1.25rem;
+  }
+  .posts-head {
+    margin-top: 3.5rem;
+  }
+</style>

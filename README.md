@@ -20,7 +20,8 @@ npm run preview  # preview the production build locally
 | **Resume content** | `src/pages/resume.astro` (top of file) |
 | **Resume PDF** (download button) | `public/resume.pdf` — replace with your real PDF |
 | **Colors / fonts / look** | `src/styles/global.css` (CSS variables at the top) |
-| **Blog posts** | `src/content/blog/*.md` |
+| **Writing: posts** | `src/content/blog/*.md` |
+| **Writing: guides** (evergreen) | `src/content/guides/*.md` |
 | **Project summaries** | `src/content/projects/*.md` |
 | **Build-log updates** | `src/content/logs/<project-slug>/*.md` |
 | **Post templates** | `templates/` |
@@ -30,13 +31,22 @@ npm run preview  # preview the production build locally
 > sitemap and RSS feed use it to build absolute links. The contact email is
 > currently set to `hello@nolanmilleson.com`; change it there if needed.
 
-## The three content types
+## The four content types
 
 | Type | Lives in | Template | URL |
 | --- | --- | --- | --- |
-| **Blog post** | `src/content/blog/` | `templates/blog-post.md` | `/blog/<slug>/` |
+| **Post** (dated) | `src/content/blog/` | `templates/blog-post.md` | `/writing/<slug>/` |
+| **Guide** (evergreen) | `src/content/guides/` | `templates/guide.md` | `/writing/guides/<slug>/` |
 | **Project summary** | `src/content/projects/` | `templates/project-summary.md` | `/projects/<slug>/` |
 | **Build-log update** | `src/content/logs/<project>/` | `templates/build-log-update.md` | `/logs/<project>/<slug>/` |
+
+**Posts vs guides.** Both live under the **Writing** section (`/writing`).
+A *post* is dated and doesn't change much after it goes up. A *guide* is a
+living page (advice, recommendations, local guides) that you keep revising. A
+guide **must** have `updatedDate` in its frontmatter — the build fails without
+it — and it's shown as "Last updated" on the card and the page. Bump it every
+time you edit the guide, and optionally add a line to `changelog`. Old `/blog/…`
+links redirect to `/writing/…`.
 
 **Projects and build logs are linked.** A *project summary* is the polished
 showcase page (photos, parts list with auto-totaled cost, learnings). *Build-log
@@ -86,7 +96,8 @@ sync** (more setup — see the next section).
      link to an absolute path, e.g.
      `![alt](/images/projects/led-matrix-clock/photo.png)`.
 5. **Save** to the right folder with a clean slug filename:
-   - Blog → `src/content/blog/<slug>.md`
+   - Post → `src/content/blog/<slug>.md`
+   - Guide → `src/content/guides/<slug>.md` (set `updatedDate`)
    - Project summary → `src/content/projects/<slug>.md`
    - Build-log update → `src/content/logs/<project-slug>/<date>-<slug>.md`
 6. **Preview:** `npm run dev`, open the page, confirm it looks right.

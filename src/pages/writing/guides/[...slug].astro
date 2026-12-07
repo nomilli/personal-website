@@ -1,0 +1,34 @@
+---
+import { getCollection, render } from "astro:content";
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+
+export async function getStaticPaths() {
+  const guides = await getCollection("guides")
+  // Drafts are only built in dev, so they never get a live URL or sitemap entry.
+  const live = guides.filter((e) => !import.meta.env.PROD || !e.data.draft);
+  return live.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  pubDate={d.pubDate}
+  updatedDate={d.updatedDate}
+  cover={d.cover}
+  coverAlt={d.coverAlt}
+  tags={d.tags}
+  backHref="/writing/guides/"
+  backLabel="All guides"
+  guide
+  changelog={d.changelog}
+>
+  <Content />
+</ArticleLayout>
