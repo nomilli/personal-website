@@ -10,7 +10,7 @@
   --surface: #fffdf8;      /* cards / panels */
   --ink: #2a2622;          /* primary text — warm near-black */
   --ink-soft: #5c5247;     /* secondary text */
-  --ink-faint: #8a7f70;    /* captions, meta */
+  --ink-faint: #6f6556;    /* captions, meta (5.0:1 on paper, 4.6:1 on paper-2; WCAG AA) */
   --line: #e0d4bf;         /* hairline borders */
   --line-strong: #cdbb9c;
 
@@ -20,7 +20,7 @@
   --brass: #b08642;        /* tertiary — brass/wood */
 
   /* Typography */
-  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino,
+  --font-display: "Fraunces Variable", "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino,
     Georgia, serif;
   --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
